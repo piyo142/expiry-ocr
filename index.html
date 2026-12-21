@@ -10,4 +10,14 @@ function render(){ $('log').textContent=logs.length?`${logs.length}件記録済�
 $('save').addEventListener('click',()=>{if(!approved)return;logs.push(approved);try{localStorage.setItem(KEY,JSON.stringify(logs))}catch(e){$('detail').textContent='保存に失敗しました。端末の空き容量を確認してください。';return}$('save').disabled=true;render();$('detail').textContent+='／記録しました'});
 $('csv').addEventListener('click',()=>{if(!logs.length){alert('記録がありません');return}const q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';const rows=[['確認日時','端末番号','原材料名','ロット番号','使用期限日','判定','残日数'],...logs.map(x=>[x.checkedAt,x.device,x.name,x.lot,x.expiry,x.status,x.days])];const csv='\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='使用期限確認履歴.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)});
 $('clear').addEventListener('click',()=>{if(confirm('この端末の記録をすべて消去しますか？')){logs=[];localStorage.removeItem(KEY);render()}});render();})();
-</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn(e))}</script></body></html>
+</script><script>if('serviceWorker' in navigator){navigator.serviceWorker.register('./sw.js').catch(e=>console.warn(e))}</script><script src="./master-search.js"></script>
+<script>
+(async()=>{
+  try {
+    const count=await MasterSearch.load('./master.csv');
+    console.log('銘柄マスタ読込',count);
+    // 例: MasterSearch.search('もち麦', 5) は候補配列を返します。
+    // {code, name, key, score}。選択したcode/nameを既存の記録に反映してください。
+  } catch(e){console.error('マスタ読込失敗',e);}
+})();
+</script></body></html>
